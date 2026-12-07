@@ -17,7 +17,7 @@ Naive Bayes is a simple model, which makes it easy to open up. Every word in the
 - **Classifier.** Multinomial Naive Bayes from scikit-learn, saved with joblib.
 - **Accuracy.** About 81% on the hand-labeled test tweets. The first version scored 58% because the test set had a neutral class the training data never saw. Dropping neutral from evaluation fixed the mismatch.
 
-Training lives in the companion [sentiment-analysis](https://github.com/jain-aniket/sentiment-analysis) repo.
+Training was done in a separate notebook and the fitted vectorizer and model are checked in here.
 
 ## App
 
