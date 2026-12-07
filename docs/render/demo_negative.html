@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentiment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,-apple-system,sans-serif;background:#f6f4ef;color:#1c1b19;min-height:100vh;display:flex;justify-content:center;padding:64px 24px}
+.wrap{width:100%;max-width:760px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#10a37f}
+h1{font-family:Fraunces,Georgia,serif;font-size:56px;line-height:1.05;letter-spacing:-1.5px;margin:10px 0 12px}
+.sub{color:#6b675f;font-size:17px;line-height:1.5;max-width:560px}
+.card{background:#fff;border:1px solid #e7e3da;border-radius:20px;padding:22px;margin-top:34px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 12px 32px rgba(60,50,30,.06)}
+textarea{width:100%;border:none;outline:none;resize:none;font:inherit;font-size:19px;line-height:1.5;color:#1c1b19;min-height:84px;background:none}
+textarea::placeholder{color:#b3ada2}
+.bar-row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f0ece4;padding-top:14px;margin-top:8px}
+.hint{font-size:13px;color:#a39d91}
+button{font:inherit;font-weight:600;font-size:15px;background:#1c1b19;color:#fff;border:none;border-radius:99px;padding:11px 22px;cursor:pointer}
+.res{margin-top:18px;background:#fff;border:1px solid #e7e3da;border-radius:20px;padding:24px}
+.row{display:flex;align-items:center;gap:12px}
+.pill{font-weight:600;font-size:14px;padding:6px 14px;border-radius:99px}
+.pos .pill{background:#e3f6ef;color:#0b7a5e}.neg .pill{background:#fde8e8;color:#b4232a}
+.conf{font-size:14px;color:#6b675f}
+.bar{height:6px;background:#f0ece4;border-radius:9px;margin:16px 0 20px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px}
+.pos .bar i{background:#10a37f}.neg .bar i{background:#e5484d}
+.hl{font-size:22px;line-height:1.9;font-family:Fraunces,Georgia,serif}
+.w{padding:2px 5px;border-radius:6px}
+.legend{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#8a8478;margin-top:14px}
+.lg{width:12px;height:12px;border-radius:3px;margin-left:8px}.lg:first-child{margin-left:0}
+.lg.pos{background:rgba(16,163,127,.45)}.lg.neg{background:rgba(229,72,77,.45)}
+h2{font-size:13px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#a39d91;margin:36px 0 10px}
+#history{list-style:none}
+#history li{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid #ebe7de;font-size:15.5px}
+#history .t{flex:1;color:#3a3833}
+#history .p{color:#a39d91;font-variant-numeric:tabular-nums;font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%}.dot.pos{background:#10a37f}.dot.neg{background:#e5484d}
+.foot{margin-top:40px;font-size:13px;color:#a39d91}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">NLP demo</div>
+  <h1>How does this sound?</h1>
+  <p class="sub">Type anything and a Naive Bayes classifier trained on 1.6 million tweets reads the mood. Each word is shaded by how hard it pushes the prediction.</p>
+  <div class="card">
+    <textarea id="userInput" placeholder="Write a sentence, a review, a tweet..."></textarea>
+    <div class="bar-row"><span class="hint">Press Enter to analyze</span><button id="submit">Analyze</button></div>
+  </div>
+  <div id="result"></div>
+  <h2>Recent</h2>
+  <ul id="history"></ul>
+  <div class="foot">TF-IDF unigrams and bigrams &middot; Multinomial Naive Bayes &middot; Flask + Socket.IO</div>
+</div>
+<script>function renderResult(text, prediction) {
+  const pos = prediction.label === "Positive";
+  const pct = Math.round(prediction.confidence * 100);
+  const words = prediction.words.map(([w, s]) => {
+    const a = Math.min(Math.abs(s) / 1.5, 1) * 0.6;
+    if (Math.abs(s) < 0.25) return `<span>${w}</span>`;
+    const c = s > 0 ? `rgba(16,163,127,${a})` : `rgba(229,72,77,${a})`;
+    return `<span class="w" style="background:${c}">${w}</span>`;
+  }).join(" ");
+  document.getElementById("result").innerHTML = `
+    <div class="res ${pos ? "pos" : "neg"}">
+      <div class="row"><span class="pill">${prediction.label}</span><span class="conf">${pct}% confidence</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="hl">${words}</div>
+      <div class="legend"><span class="lg pos"></span>pushes positive<span class="lg neg"></span>pushes negative</div>
+    </div>`;
+  const li = document.createElement("li");
+  li.innerHTML = `<span class="dot ${pos ? "pos" : "neg"}"></span><span class="t">${text}</span><span class="p">${pct}%</span>`;
+  const hist = document.getElementById("history");
+  hist.prepend(li);
+}
+
+if (typeof io !== "undefined") {
+  $(document).ready(function () {
+    const socket = io.connect(location.protocol + "//" + document.domain + ":" + location.port + "/test");
+    const input = document.querySelector("#userInput");
+    let last = "";
+    function send() {
+      if (!input.value.trim()) return;
+      last = input.value;
+      socket.emit("input image", last);
+    }
+    document.querySelector("#submit").onclick = send;
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+    socket.on("classified", (prediction) => renderResult(last, prediction));
+  });
+}
+
+for (const [t,p] of [["my flight got cancelled and they lost my bag", {"label": "Negative", "confidence": 0.989, "words": [["my", 0.0], ["flight", -0.452], ["got", -0.097], ["cancelled", -2.46], ["and", 0.0], ["they", -0.257], ["lost", -1.722], ["my", 0.0], ["bag", -0.121]]}], ["the new dining hall menu is honestly amazing", {"label": "Positive", "confidence": 0.691, "words": [["the", 0.0], ["new", 0.687], ["dining", 0.208], ["hall", 0.099], ["menu", -0.087], ["is", 0.0], ["honestly", -0.253], ["amazing", 1.32]]}], ["ugh, midterms are going to destroy me", {"label": "Negative", "confidence": 0.745, "words": [["ugh,", -2.38], ["midterms", -1.005], ["are", 0.325], ["going", 0.007], ["to", 0.0], ["destroy", 0.099], ["me", -0.234]]}], ["i love this coffee shop so much", {"label": "Positive", "confidence": 0.685, "words": [["i", 0.0], ["love", 1.174], ["this", -0.213], ["coffee", 0.526], ["shop", 0.036], ["so", -0.311], ["much", -0.136]]}], ["the lecture was fine but the exam was a total disaster", {"label": "Negative", "confidence": 0.816, "words": [["the", 0.0], ["lecture", -0.42], ["was", -0.219], ["fine", 0.736], ["but", -0.56], ["the", 0.0], ["exam", -0.779], ["was", -0.219], ["a", 0.0], ["total", -0.171], ["disaster", -0.956]]}]]) renderResult(t,p);
+document.getElementById("userInput").value = "the lecture was fine but the exam was a total disaster";</script>
+</body>
+</html>

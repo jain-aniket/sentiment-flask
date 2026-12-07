@@ -1,223 +1,62 @@
 <!DOCTYPE html>
 <html>
-    <head>
-        <meta charset="utf-8">
-        <meta content="FER Program to Predict Emotion" name="description">
-        <title>Sentiment Analysis</title>
-        
-        <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@300&display=swap');
-        #container {
-            margin: 0px auto;
-            border: 10px rgb(0, 0, 0) solid;
-        }
-
-        #imageElement {
-           width: 640px;
-            height: 480px;
-            background-color: #666;
-        }
-
-        body {
-            /* background-color: rgb(207, 229, 248); Light blue, but stronger than aliceblue */
-            background-color: #17334d; /* Dark blue for dark theme */ 
-            font-family: 'Noto Serif Display', serif;
-        }
-
-
-        .content{
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-
-        h1{
-            font-family: Tahoma;
-            font-size: 75px;
-            font-family: 'Noto Serif Display', serif;
-        }
-
-
-        /* Trying to stylize the box from here onwards */
-
-        /* Video Explanation - https://youtu.be/3AK3vspZvvM */
-        body {
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            font-size: 16px;
-        }
-
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
-
-        .custom-field {
-            position: relative;
-            font-size: 14px;
-            border-top: 20px solid transparent;
-            margin-bottom: 5px;
-            --field-padding: 12px;
-        }
-
-        .custom-field input {
-            border: none;
-            -webkit-appearance: none;
-            -ms-appearance: none;
-            -moz-appearance: none;
-            appearance: none;
-            /* background: #f2f2f2; */
-            background: #1c3f5f; /* input field background color FOR DARK THEME, LIGHT ^ */
-            padding: var(--field-padding);
-            border-radius: 3px;
-            width: 500px;
-            outline: none;
-            font-size: 14px;
-            font-family: 'Noto Serif Display', serif; /* font for user-typed text */
-            caret-color: #aaa; /* dark theme caret color */
-            color: #aaa; /* dark theme text color */
-        }
-
-        .custom-field .placeholder {
-            position: absolute;
-            left: var(--field-padding);
-            width: calc(100% - (var(--field-padding) * 2));
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
-            top: 22px;
-            line-height: 100%;
-            transform: translateY(-50%);
-            color: #aaa;
-            transition: 
-                top 0.3s ease,
-                color 0.3s ease,
-                font-size 0.3s ease;
-        }
-
-        .custom-field input.dirty + .placeholder,
-        .custom-field input:focus + .placeholder,
-        .custom-field input:not(:placeholder-shown) + .placeholder {
-            top: -10px;
-            font-size: 10px;
-            /* color: #222; */
-            --draw-color: #aaa; /* placeholder font color FOR DARK THEME, LIGHT ^ */
-
-        }
-
-        /* THREE */
-        .custom-field.three {
-            --draw-duration: 0.1s;
-            /* --draw-color: #222; */
-            --draw-color: #aaa; /* line color FOR DARK THEME, LIGHT ^ */
-            --draw-line-width: 2px;
-            --draw-easing: linear;
-        }
-
-        .custom-field.three .border {
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            left: 0;
-            top: 0;
-            transform: none;
-            display: flex;
-            align-items: center;
-            padding-left: 12px;
-            border-radius: 3px;
-        }
-
-        .custom-field.three .border::after, 
-        .custom-field.three .border::before {
-            content: "";
-            width: 0;
-            height: 0;
-            display: inline-block;
-            position: absolute;
-            border-radius: 3px;
-        }
-
-        .custom-field.three .border::before {
-            left: 0;
-            bottom: 0;
-            border-right: 0px solid var(--draw-color);
-            border-bottom: 0px solid var(--draw-color);
-            transition: 
-                border 0s linear calc(var(--draw-duration) * 4),
-                height var(--draw-duration) var(--draw-easing) calc(var(--draw-duration) * 2),
-                width var(--draw-duration) var(--draw-easing) calc(var(--draw-duration) * 3);
-        }
-
-        .custom-field.three .border::after {
-            right: 0;
-            top: 0;
-            border-left: 0px solid var(--draw-color);
-            border-top: 0px solid var(--draw-color);
-            transition: 
-                border 0s linear calc(var(--draw-duration) * 2),
-                height var(--draw-duration) var(--draw-easing),
-                width var(--draw-duration) var(--draw-easing) var(--draw-duration);
-        }
-
-        .custom-field.three input:focus ~ .border::before,
-        .custom-field.three input:not(:placeholder-shown) ~ .border::before,
-        .custom-field.three input.dirty ~ .border::before,
-        .custom-field.three input:focus ~ .border::after,
-        .custom-field.three input:not(:placeholder-shown) ~ .border::after,
-        .custom-field.three input.dirty ~ .border::after {
-            width: 100%;
-            height: 100%;
-            border-width: var(--draw-line-width);
-        }
-
-        .custom-field.three input:not(:placeholder-shown) ~ .border::before,
-        .custom-field.three input.dirty ~ .border::before,
-        .custom-field.three input:focus ~ .border::before {
-            transition-delay: 0s, var(--draw-duration), 0s;
-        }
-
-        .custom-field.three input:not(:placeholder-shown) ~ .border::after,
-        .custom-field.three input.dirty ~ .border::after,
-        .custom-field.three input:focus ~ .border::after {
-            transition-delay: 
-                calc(var(--draw-duration) * 2), 
-                calc(var(--draw-duration) * 3), 
-                calc(var(--draw-duration) * 2);
-        }
-
-        </style>
-    </head>
-    
-    <body>
-        <div class="content">
-            <h1 style="color: #aaa">Sentiment Analysis</h1>  <!-- color: #aaa for dark theme  -->
-            <label class="custom-field three">
-                <input type="text" id="userInput" name="userInput" placeholder="&nbsp;" class="textBox" data-lpignore="true">
-                <span class="placeholder">Enter Text</span>
-                <span class="border"></span>
-            </label>
-            <label class="custom-field">
-                <input type="button" value="Submit" id = "submit" style = "font-family: Noto Serif Display; color: #aaa"> <!-- color: #aaa for dark theme  -->
-            </label>
-            
-            <br><br>
-            <div id="result" style = "color: #aaa; font-size: x-large;"> <!-- color: #aaa for dark theme  -->
-                &nbsp;
-            </div>
-            
-            </div>
-        </div>
-
-        <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha256-k2WSCIexGzOj3Euiig+TlR8gA0EmPjuc79OEeY5L45g=" crossorigin="anonymous"></script>
-        <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/2.0.3/socket.io.js"></script>
-        <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-        <h4 style="font-family: Noto Serif Display"></h4>
-        <br>
-        <h4 style="font-family: Noto Serif Display; color: #aaa">Project by Aniket Jain &nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;<a style="font-family: Noto Serif Display; color: #aaa; text-decoration-line: none;" href="https://github.com/jain-aniket/sentiment-flask">Github</a></h4> <!-- color: #aaa for dark theme  -->
-    </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentiment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,-apple-system,sans-serif;background:#f6f4ef;color:#1c1b19;min-height:100vh;display:flex;justify-content:center;padding:64px 24px}
+.wrap{width:100%;max-width:760px}
+.kicker{font-size:13px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#10a37f}
+h1{font-family:Fraunces,Georgia,serif;font-size:56px;line-height:1.05;letter-spacing:-1.5px;margin:10px 0 12px}
+.sub{color:#6b675f;font-size:17px;line-height:1.5;max-width:560px}
+.card{background:#fff;border:1px solid #e7e3da;border-radius:20px;padding:22px;margin-top:34px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 12px 32px rgba(60,50,30,.06)}
+textarea{width:100%;border:none;outline:none;resize:none;font:inherit;font-size:19px;line-height:1.5;color:#1c1b19;min-height:84px;background:none}
+textarea::placeholder{color:#b3ada2}
+.bar-row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f0ece4;padding-top:14px;margin-top:8px}
+.hint{font-size:13px;color:#a39d91}
+button{font:inherit;font-weight:600;font-size:15px;background:#1c1b19;color:#fff;border:none;border-radius:99px;padding:11px 22px;cursor:pointer}
+.res{margin-top:18px;background:#fff;border:1px solid #e7e3da;border-radius:20px;padding:24px}
+.row{display:flex;align-items:center;gap:12px}
+.pill{font-weight:600;font-size:14px;padding:6px 14px;border-radius:99px}
+.pos .pill{background:#e3f6ef;color:#0b7a5e}.neg .pill{background:#fde8e8;color:#b4232a}
+.conf{font-size:14px;color:#6b675f}
+.bar{height:6px;background:#f0ece4;border-radius:9px;margin:16px 0 20px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px}
+.pos .bar i{background:#10a37f}.neg .bar i{background:#e5484d}
+.hl{font-size:22px;line-height:1.9;font-family:Fraunces,Georgia,serif}
+.w{padding:2px 5px;border-radius:6px}
+.legend{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#8a8478;margin-top:14px}
+.lg{width:12px;height:12px;border-radius:3px;margin-left:8px}.lg:first-child{margin-left:0}
+.lg.pos{background:rgba(16,163,127,.45)}.lg.neg{background:rgba(229,72,77,.45)}
+h2{font-size:13px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#a39d91;margin:36px 0 10px}
+#history{list-style:none}
+#history li{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid #ebe7de;font-size:15.5px}
+#history .t{flex:1;color:#3a3833}
+#history .p{color:#a39d91;font-variant-numeric:tabular-nums;font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%}.dot.pos{background:#10a37f}.dot.neg{background:#e5484d}
+.foot{margin-top:40px;font-size:13px;color:#a39d91}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">NLP demo</div>
+  <h1>How does this sound?</h1>
+  <p class="sub">Type anything and a Naive Bayes classifier trained on 1.6 million tweets reads the mood. Each word is shaded by how hard it pushes the prediction.</p>
+  <div class="card">
+    <textarea id="userInput" placeholder="Write a sentence, a review, a tweet..."></textarea>
+    <div class="bar-row"><span class="hint">Press Enter to analyze</span><button id="submit">Analyze</button></div>
+  </div>
+  <div id="result"></div>
+  <h2>Recent</h2>
+  <ul id="history"></ul>
+  <div class="foot">TF-IDF unigrams and bigrams &middot; Multinomial Naive Bayes &middot; Flask + Socket.IO</div>
+</div>
+<script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/2.0.3/socket.io.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
 </html>
